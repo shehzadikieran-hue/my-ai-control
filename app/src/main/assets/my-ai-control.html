@@ -1,25 +1,30 @@
 <!DOCTYPE html>
-<html>
+<html lang="ur">
 <head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My AI Control</title>
 <style>
-body { font-family: sans-serif; padding: 20px; background: #111; color: white; }
-h1 { text-align: center; }
-input { width: 100%; padding: 14px; font-size: 16px; box-sizing: border-box; border-radius: 10px; border: none; }
-button { width: 100%; padding: 14px; margin-top: 12px; font-size: 16px; border-radius: 10px; border: none; background: #22c55e; color: white; }
-#jawab { margin-top: 20px; font-size: 16px; }
+body{font-family:sans-serif;background:#111;color:#fff;text-align:center;padding:30px}
+input{width:90%;padding:15px;font-size:18px;border-radius:10px;border:none}
+button{margin-top:15px;padding:15px 40px;font-size:18px;background:#25D366;color:#fff;border:none;border-radius:10px}
+#jawab{margin-top:25px;font-size:20px}
 </style>
 </head>
 <body>
 <h1>My AI Control</h1>
-<input id="sawal" placeholder="Yahan likho...">
+<p>Neeche likho, app bol kar sunaye gi</p>
+<input id="likho" placeholder="Yahan likho...">
+<br>
 <button onclick="bhejo()">Bhejo</button>
 <div id="jawab"></div>
 <script>
-function bhejo() {
-  var s = document.getElementById('sawal').value;
-  document.getElementById('jawab').innerText = 'Tum ne likha: ' + s;
+function bhejo(){
+  var text=document.getElementById('likho').value;
+  document.getElementById('jawab').innerText='Tum ne likha: '+text;
+  var awaz=new SpeechSynthesisUtterance(text);
+  awaz.lang='ur-PK';
+  speechSynthesis.speak(awaz);
 }
 </script>
 </body>
