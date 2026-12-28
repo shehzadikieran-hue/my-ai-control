@@ -25,6 +25,13 @@ jobs:
       - name: Build APK
         run: gradle assembleDebug
 
+      - name: Check APK
+        run: |
+          ls -lh app/build/outputs/apk/debug/
+          unzip -l app/build/outputs/apk/debug/app-debug.apk
+          $ANDROID_SDK_ROOT/build-tools/34.0.0/aapt dump badging app/build/outputs/apk/debug/app-debug.apk
+          $ANDROID_SDK_ROOT/build-tools/34.0.0/apksigner verify --verbose app/build/outputs/apk/debug/app-debug.apk
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
