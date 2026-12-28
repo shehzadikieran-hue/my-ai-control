@@ -7,25 +7,43 @@
 <style>
 body{font-family:sans-serif;background:#111;color:#fff;text-align:center;padding:30px}
 input{width:90%;padding:15px;font-size:18px;border-radius:10px;border:none}
-button{margin-top:15px;padding:15px 40px;font-size:18px;background:#25D366;color:#fff;border:none;border-radius:10px}
-#jawab{margin-top:25px;font-size:20px}
+button{margin:10px 5px;padding:15px 30px;font-size:18px;background:#25D366;color:#fff;border:none;border-radius:10px}
+#bolo{background:#e91e63}
+#jawab{margin-top:25px;font-size:20px;line-height:1.6}
 </style>
 </head>
 <body>
 <h1>My AI Control</h1>
-<p>Neeche likho, app bol kar sunaye gi</p>
+<p>Likho ya Bolo dabaa kar bolo</p>
 <input id="likho" placeholder="Yahan likho...">
 <br>
 <button onclick="bhejo()">Bhejo</button>
+<button id="bolo" onclick="bolo()">🎤 Bolo</button>
 <div id="jawab"></div>
 <script>
-function bhejo(){
-  var text=document.getElementById('likho').value;
-  document.getElementById('jawab').innerText='Tum ne likha: '+text;
-  var awaz=new SpeechSynthesisUtterance(text);
-  awaz.lang='ur-PK';
-  speechSynthesis.speak(awaz);
+function boloAwaz(text){
+  if(window.MyAIAndroidBridge){ MyAIAndroidBridge.speak(text); }
 }
+function jawabDo(suna){
+  var jawab='تم نے کہا: '+suna;
+  if(suna.includes('سلام')||suna.toLowerCase().includes('salam')){
+    jawab='وعلیکم السلام! کیسے ہو؟';
+  }else if(suna.includes('حال')||suna.toLowerCase().includes('hal')){
+    jawab='میں ٹھیک ہوں، تم سناؤ کیسے ہو؟';
+  }
+  document.getElementById('jawab').innerText=jawab;
+  boloAwaz(jawab);
+}
+function bhejo(){
+  jawabDo(document.getElementById('likho').value);
+}
+function bolo(){
+  document.getElementById('jawab').innerText='Sun rahi hoon, bolo...';
+  if(window.MyAIAndroidBridge){ MyAIAndroidBridge.startNativeVoice('ur-PK'); }
+}
+window.MyAIControlNative={
+  onNativeSpeechResult:function(heard){ jawabDo(heard); }
+};
 </script>
 </body>
 </html>
