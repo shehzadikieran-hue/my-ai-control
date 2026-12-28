@@ -1,32 +1,26 @@
-name: Build APK
-
-on:
-  push:
-    branches: [ main ]
-  workflow_dispatch:
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v3
-        with:
-          gradle-version: '8.7'
-
-      - name: Build APK
-        run: gradle assembleDebug
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: my-ai-control-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My AI Control</title>
+<style>
+body { font-family: sans-serif; padding: 20px; background: #111; color: white; }
+h1 { text-align: center; }
+input { width: 100%; padding: 14px; font-size: 16px; box-sizing: border-box; border-radius: 10px; border: none; }
+button { width: 100%; padding: 14px; margin-top: 12px; font-size: 16px; border-radius: 10px; border: none; background: #22c55e; color: white; }
+#jawab { margin-top: 20px; font-size: 16px; }
+</style>
+</head>
+<body>
+<h1>My AI Control</h1>
+<input id="sawal" placeholder="Yahan likho...">
+<button onclick="bhejo()">Bhejo</button>
+<div id="jawab"></div>
+<script>
+function bhejo() {
+  var s = document.getElementById('sawal').value;
+  document.getElementById('jawab').innerText = 'Tum ne likha: ' + s;
+}
+</script>
+</body>
+</html>
