@@ -44,16 +44,19 @@ async function jawabDo(suna){
   document.getElementById('jawab').innerText='Tum: '+suna+'\nSoch rahi hoon...';
   history.push({role:'user',parts:[{text:suna}]});
   try{
-    var r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent',{
+    var ctrl=new AbortController();
+    setTimeout(function(){ctrl.abort();},25000);
+    var r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent?key='+key,{
       method:'POST',
-      headers:{'Content-Type':'application/json','x-goog-api-key':key},
+      headers:{'Content-Type':'application/json'},
+      signal:ctrl.signal,
       body:JSON.stringify({
         systemInstruction:{parts:[{text:'Tum ek dostana Urdu bolne wali assistant ho. Hamesha Urdu script mein jawab do. Jawab chhota rakho, 1 se 3 jumle, kyunke jawab bol kar sunaya jata hai. Markdown ya nishan istemal na karo.'}]},
         contents:history
       })
     });
     var d=await r.json();
-    if(d.error){ throw new Error(d.error.message); }
+    if(d.error){ throw new Error(r.status+' '+d.error.message); }
     var jawab=d.candidates[0].content.parts.map(function(p){return p.text||''}).join('');
     history.push({role:'model',parts:[{text:jawab}]});
     document.getElementById('jawab').innerText=jawab;
