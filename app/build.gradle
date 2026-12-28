@@ -1,1 +1,29 @@
 
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.example.myaicontrol'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.example.myaicontrol'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+
+    sourceSets {
+        main {
+            java.srcDirs = ['src/main/app/src/main/java']
+            res.srcDirs = []
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
