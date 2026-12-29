@@ -8,13 +8,13 @@
 <input id="sawal" placeholder="Sawal likho...">
 <button onclick="bhejo()">Bhejo</button>
 <button id="bolo" onclick="bolo()">🎤 Bolo</button>
-<div id="jawab">Chabi lagao, phir mujhse baat karo.</div>
+<button id="hamesha" onclick="hamesha()">Hamesha Suno: OFF</button><div id="jawab">Chabi lagao, phir mujhse baat karo.</div>
 <script>
 let k=document.getElementById('key'),s=document.getElementById('sawal'),j=document.getElementById('jawab');
 k.value=localStorage.getItem('geminiKey')||'';
 function saveKey(){localStorage.setItem('geminiKey',k.value.trim());j.innerText='Chabi save ho gayi. Ab mujhse baat karo.'}
 function bhejo(){let key=k.value.trim(),q=s.value.trim();if(!key){j.innerText='Pehle chabi lagao.';return}if(!q){j.innerText='Pehle sawal likho.';return}j.innerText='Soch rahi hoon...';q=q.replace(/[۰-۹]/g,function(c){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(c)});var s=q.toLowerCase();if(s.includes('time')||s.includes('waqt')||s.includes('ٹائم')||s.includes('وقت')){var d=new Date();var t='Abhi '+d.getHours()+' baj kar '+d.getMinutes()+' minute hue hain';j.innerText=t;Android.bolna(t);return;}if(s.includes('youtube')||s.includes('gana')||s.includes('یوٹیوب')||s.includes('گانا')){var g=q.replace(/youtube|gana|song|lagao|laga do|chalao|یوٹیوب|گانا|لگاؤ|لگا دو|چلاؤ/gi,'').trim();j.innerText='YouTube par '+g+' laga rahi hoon';Android.bolna('YouTube par '+g+' laga rahi hoon');Android.kholo('https://www.youtube.com/results?search_query='+encodeURIComponent(g));return;}if(s.includes('alarm')||s.includes('الارم')){var n=q.match(/\d+/g);if(n){var h=+n[0],m=n[1]?+n[1]:0;if((s.includes('sham')||s.includes('raat')||s.includes('شام')||s.includes('رات'))&&h<12)h+=12;Android.alarm(h,m);j.innerText='Alarm laga diya '+h+':'+m;Android.bolna('Alarm laga diya');return;}}if(s.includes('call')||s.includes('کال')){var num=q.replace(/[^0-9+]/g,'');if(num.length>=7){j.innerText='Call kar rahi hoon '+num;Android.bolna('Call kar rahi hoon');Android.call(num);return;}j.innerText='Number bhi batao, kis number par call karoon';Android.bolna('Number bhi batao, kis number par call karoon');return;}var purana=q;window.h=(window.h||'')+'\nUser: '+purana;q='Tum dost ki tarah baat karti ho. Pichli baat yaad rakho. Sirf jawab de kar khamosh na ho, baat aage barhao aur akhir me sawal poocho. Asan aur chhota jawab do.\n'+window.h;Android.poocho(key,q)}
 function bolo(){if(window.Android&&Android.sunna){j.innerText='Sun rahi hoon, bolo...';Android.sunna()}else{j.innerText='Bolo wala hissa abhi nahi laga, likh kar bhejo.'}}
-window.onJawab=function(t){j.innerText=t;window.h=(window.h||'')+'\nAssistant: '+t;if(window.Android&&Android.bolna)Android.bolna(t)};
+window.onJawab=function(t){j.innerText=t;window.h=(window.h||'')+'\nAssistant: '+t;if(window.Android&&Android.bolna)Android.bolna(t);if(window.onHai)setTimeout(bolo,2500+t.length*90)};
 window.onSuna=function(t){s.value=t;bhejo()};
-</script></body></html>
+window.onHai=false;function hamesha(){window.onHai=!window.onHai;document.getElementById('hamesha').innerText='Hamesha Suno: '+(window.onHai?'ON':'OFF');if(window.onHai)bolo();}</script></body></html>
