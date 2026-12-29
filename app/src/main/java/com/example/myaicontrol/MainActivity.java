@@ -43,7 +43,7 @@ public class MainActivity extends Activity {
                     c.setConnectTimeout(20000);
                     c.setReadTimeout(30000);
                     c.setDoOutput(true);
-                    String body = "{\"contents\":[{\"parts\":[{\"text\":" + JSONObject.quote("Roman Urdu mein chhota jawab do. Sawal: " + sawal) + "}]}]}";
+                    String body = "{\"contents\":[{\"parts\":[{\"text\":" + JSONObject.quote("Tum meri dost ho. Hamesha Urdu script mein jawab do, Roman mein bilkul nahi. Doston wali mazaydar aasan zubaan, kitab wali nahi. Sirf 2-3 chhotay jumlay. Sawal: : " + sawal) + "}]}]}";
                     OutputStream os = c.getOutputStream();
                     os.write(body.getBytes(StandardCharsets.UTF_8));
                     os.close();
@@ -72,7 +72,7 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void bolna(String t) {
+        public void bolna(String t) {if(tts!=null){tts.setSpeechRate(0.95f);tts.setPitch(1.1f);}
             tts.speak(t.replaceAll("[*#`_>/]"," "), TextToSpeech.QUEUE_FLUSH, null, "j");
         }@JavascriptInterface public void kholo(String u){runOnUiThread(()->{try{startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse(u)));}catch(Exception e){}});}
 @JavascriptInterface public void call(String n){runOnUiThread(()->{try{startActivity(new Intent(Intent.ACTION_CALL,android.net.Uri.parse("tel:"+n)));}catch(Exception e){try{startActivity(new Intent(Intent.ACTION_DIAL,android.net.Uri.parse("tel:"+n)));}catch(Exception x){}}});}
