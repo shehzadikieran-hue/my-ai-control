@@ -73,7 +73,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void bolna(String t) {
-            tts.speak(t, TextToSpeech.QUEUE_FLUSH, null, "j");
+            tts.speak(t.replaceAll("[*#`_>/]"," "), TextToSpeech.QUEUE_FLUSH, null, "j");
         }
     }
 
