@@ -74,7 +74,9 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void bolna(String t) {
             tts.speak(t.replaceAll("[*#`_>/]"," "), TextToSpeech.QUEUE_FLUSH, null, "j");
-        }
+        }@JavascriptInterface public void kholo(String u){runOnUiThread(()->{try{startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse(u)));}catch(Exception e){}});}
+@JavascriptInterface public void call(String n){runOnUiThread(()->{try{startActivity(new Intent(Intent.ACTION_CALL,android.net.Uri.parse("tel:"+n)));}catch(Exception e){try{startActivity(new Intent(Intent.ACTION_DIAL,android.net.Uri.parse("tel:"+n)));}catch(Exception x){}}});}
+@JavascriptInterface public void alarm(int h,int m){runOnUiThread(()->{try{Intent i=new Intent(android.provider.AlarmClock.ACTION_SET_ALARM);i.putExtra(android.provider.AlarmClock.EXTRA_HOUR,h);i.putExtra(android.provider.AlarmClock.EXTRA_MINUTES,m);i.putExtra(android.provider.AlarmClock.EXTRA_SKIP_UI,true);startActivity(i);}catch(Exception e){}});}
     }
 
     protected void onActivityResult(int req, int res, Intent data) {
