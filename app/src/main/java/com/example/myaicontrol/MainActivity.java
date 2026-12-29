@@ -1,10 +1,8 @@
 package com.example.myaicontrol;
-
 import android.Manifest;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.PackageManager;
-import android.net.Uri;
 import android.os.Bundle;
 import android.speech.RecognizerIntent;
 import android.speech.tts.TextToSpeech;
@@ -12,118 +10,62 @@ import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Locale;
+import org.json.JSONArray;
+import org.json.JSONObject;
 
-public class MainActivity extends Activity implements TextToSpeech.OnInitListener {
+public class MainActivity extends Activity {
+    WebView web;
+    TextToSpeech tts;
 
-    private WebView webView;
-    private TextToSpeech tts;
-    private boolean ttsReady = false;
-
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-
-        webView = new WebView(this);
-        setContentView(webView);
-
-        webView.getSettings().setJavaScriptEnabled(true);
-        webView.getSettings().setDomStorageEnabled(true);
-        webView.setWebViewClient(new WebViewClient());
-        webView.setWebChromeClient(new WebChromeClient());
-        webView.addJavascriptInterface(new Bridge(), "MyAIAndroidBridge");
-
-        tts = new TextToSpeech(this, this);
-
-        requestPermissions(new String[]{
-                Manifest.permission.RECORD_AUDIO,
-                Manifest.permission.CALL_PHONE,
-                Manifest.permission.READ_CONTACTS,
-                Manifest.permission.READ_PHONE_STATE
-        }, 100);
-
-        webView.loadUrl("file:///android_asset/my-ai-control.html");
+    protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED)
+            requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 1);
+        tts = new TextToSpeech(this, s -> { if (s == TextToSpeech.SUCCESS) tts.setLanguage(new Locale("ur", "PK")); });
+        web = new WebView(this);
+        web.getSettings().setJavaScriptEnabled(true);
+        web.getSettings().setDomStorageEnabled(true);
+        web.setWebViewClient(new WebViewClient());
+        web.setWebChromeClient(new WebChromeClient());
+        web.addJavascriptInterface(new Bridge(), "Android");
+        setContentView(web);
+        web.loadUrl("file:///android_asset/my-ai-control.html");
     }
 
-    @Override
-    public void onInit(int status) {
-        if (status == TextToSpeech.SUCCESS) {
-            ttsReady = true;
-            speak("Assalam o Alaikum, main hazir hoon");
-        }
-    }
-
-    public void speak(String text) {
-        if (!ttsReady) return;
-        boolean urdu = false;
-        for (char c : text.toCharArray()) {
-            if (c >= '\u0600' && c <= '\u06FF') { urdu = true; break; }
-        }
-        tts.setLanguage(urdu ? new Locale("ur", "PK") : Locale.US);
-        tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "myai");
+    void jawab(final String t) {
+        runOnUiThread(() -> web.evaluateJavascript("window.onJawab(" + JSONObject.quote(t) + ")", null));
     }
 
     public class Bridge {
-
         @JavascriptInterface
-        public void speak(String text) {
-            runOnUiThread(() -> MainActivity.this.speak(text));
-        }
-
-        @JavascriptInterface
-        public void startNativeVoice(String lang) {
-            runOnUiThread(() -> {
-                Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
-                intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,
-                        RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-                intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE,
-                        lang != null && lang.startsWith("ur") ? "ur-PK" : "en-US");
-                intent.putExtra(RecognizerIntent.EXTRA_PROMPT, "Boliye...");
-                startActivityForResult(intent, 200);
-            });
-        }
-
-        @JavascriptInterface
-        public void openApp(String packageName) {
-            runOnUiThread(() -> {
-                Intent intent = getPackageManager().getLaunchIntentForPackage(packageName);
-                if (intent != null) startActivity(intent);
-                else speak("Ye app mobile mein nahi mili");
-            });
-        }
-
-        @JavascriptInterface
-        public void callNumber(String number) {
-            runOnUiThread(() -> {
-                if (checkSelfPermission(Manifest.permission.CALL_PHONE)
-                        == PackageManager.PERMISSION_GRANTED) {
-                    startActivity(new Intent(Intent.ACTION_CALL, Uri.parse("tel:" + number)));
-                } else {
-                    startActivity(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + number)));
-                }
-            });
-        }
-    }
-
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == 200 && resultCode == RESULT_OK && data != null) {
-            ArrayList<String> results =
-                    data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
-            if (results != null && !results.isEmpty()) {
-                String heard = results.get(0).replace("'", "\\'");
-                webView.evaluateJavascript(
-                        "window.MyAIControlNative.onNativeSpeechResult('" + heard + "')", null);
-            }
-        }
-    }
-
-    @Override
-    protected void onDestroy() {
-        if (tts != null) tts.shutdown();
-        super.onDestroy();
-    }
-}
+        public void poocho(final String key, final String sawal) {
+            new Thread(() -> {
+                try {
+                    URL u = new URL("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + key.trim());
+                    HttpURLConnection c = (HttpURLConnection) u.openConnection();
+                    c.setRequestMethod("POST");
+                    c.setRequestProperty("Content-Type", "application/json");
+                    c.setConnectTimeout(20000);
+                    c.setReadTimeout(30000);
+                    c.setDoOutput(true);
+                    JSONObject part = new JSONObject().put("text", "Tum meri dost AI ho. Roman Urdu mein chhota sa jawab do. Sawal: " + sawal);
+                    JSONObject body = new JSONObject().put("contents", new JSONArray().put(new JSONObject().put("parts", new JSONArray().put(part))));
+                    OutputStream os = c.getOutputStream();
+                    os.write(body.toString().getBytes(StandardCharsets.UTF_8));
+                    os.close();
+                    int code = c.getResponseCode();
+                    BufferedReader r = new BufferedReader(new InputStreamReader(code >= 200 && code < 300 ? c.getInputStream() : c.getErrorStream(), StandardCharsets.UTF_8));
+                    StringBuilder sb = new StringBuilder();
+                    String line;
+                    while ((line = r.readLine()) != null) sb.append(line);
+                    if (code < 200 || code >= 300) { jawab("Ghalti " + code + ": " + sb.toString()); return; }
+                    JSONObject j = new JSONObject(sb.toString());
+                    String text = j.getJSONArray("candidates").getJSONObject(0).getJSONObject("content").getJSONArray("parts").
