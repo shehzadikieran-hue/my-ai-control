@@ -30,10 +30,11 @@ jobs:
         run: gradle assembleDebug
 
       - name: Verify APK
-        run: |
-          ls -lh app/build/outputs/apk/debug/app-debug.apk
+        run:.          ls -lh app/build/outputs/apk/debug/app-debug.apk
           file app/build/outputs/apk/debug/app-debug.apk
           unzip -t app/build/outputs/apk/debug/app-debug.apk
+          AAPT=$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -n 1)
+          "$AAPT" dump badging app/build/outputs/apk/debug/app-debug.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
