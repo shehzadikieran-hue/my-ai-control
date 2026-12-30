@@ -30,7 +30,7 @@ jobs:
         run: gradle assembleDebug
 
       - name: Verify APK
-        run:. 
+        run: |
           ls -lh app/build/outputs/apk/debug/app-debug.apk
           file app/build/outputs/apk/debug/app-debug.apk
           unzip -t app/build/outputs/apk/debug/app-debug.apk
