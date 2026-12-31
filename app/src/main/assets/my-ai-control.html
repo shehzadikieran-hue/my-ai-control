@@ -1,1 +1,61 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My AI Control</title><style>body{background:#0b1220;color:#fff;font-family:sans-serif;text-align:center;padding:20px}h1{font-size:34px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:24px 0}button{border:0;border-radius:18px;padding:26px 8px;font-size:20px;font-weight:bold;color:#fff}.wa{background:#16a34a}.tt{background:#111;border:2px solid #444}.yt{background:#dc2626}.tel{background:#2563eb}#mic{width:150px;height:150px;border-radius:50%;background:#7c3aed;font-size:58px}#txt{font-size:20px;min-height:30px}</style></head><body><h1>My AI Control</h1><p>Tap Mic &amp; Speak</p><div class="grid"><button class="wa" onclick="go('whatsapp')">WA<br>WhatsApp</button><button class="tt" onclick="go('tiktok')">TT<br>TikTok</button><button class="yt" onclick="go('youtube')">YT<br>YouTube</button><button class="tel" onclick="go('phone')">TEL<br>Phone</button></div><button id="mic" onclick="listen()">🎤</button><p id="txt">Mic dabao aur bolo</p><script>function go(a){var u={whatsapp:'https://wa.me/',tiktok:'https://www.tiktok.com/',youtube:'https://www.youtube.com/',phone:'tel:'};location.href=u[a]}function listen(){var R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){document.getElementById('txt').innerText='Mic is phone mein nahi chal raha, button dabao';return}var r=new R();r.lang='ur-PK';r.onresult=function(e){var s=e.results[0][0].transcript.toLowerCase();document.getElementById('txt').innerText=s;if(s.includes('youtube')||s.includes('یوٹیوب'))go('youtube');else if(s.includes('tiktok')||s.includes('ٹک ٹاک'))go('tiktok');else if(s.includes('whatsapp')||s.includes('واٹس'))go('whatsapp');else if(s.includes('phone')||s.includes('فون')||s.includes('call'))go('phone')};r.start()}</script></body></html>
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My AI Control</title>
+<style>
+body{font-family:sans-serif;background:#14101f;color:#fff;margin:0;padding:16px;text-align:center}
+input{width:90%;padding:12px;border-radius:10px;border:none;margin:8px 0}
+button{background:#7c3aed;color:#fff;border:none;padding:12px 20px;border-radius:10px;font-size:16px}
+#mic{width:110px;height:110px;border-radius:50%;font-size:44px;margin:24px 0}
+#chat{text-align:right;background:#241b3a;border-radius:12px;padding:12px;min-height:180px;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<h2>My AI Control</h2>
+<input id="key" type="password" placeholder="Gemini کی چابی یہاں لگاؤ">
+<br><button onclick="saveKey()">چابی save کرو</button>
+<br><button id="mic" onclick="tapMic()">🎤</button>
+<div id="status">mic دباؤ اور بولو</div>
+<br><div id="chat"></div>
+<script>
+let k = localStorage.getItem('gkey') || '';
+document.getElementById('key').value = k;
+function saveKey(){
+  k = document.getElementById('key').value.trim();
+  localStorage.setItem('gkey', k);
+  document.getElementById('status').innerText = 'چابی save ہو گئی';
+}
+function tapMic(){
+  document.getElementById('status').innerText = 'سن رہی ہوں، بولو...';
+  Android.listen();
+}
+async function onHeard(t){
+  if(!t){ document.getElementById('status').innerText = 'آواز نہیں آئی، پھر mic دباؤ'; return; }
+  document.getElementById('chat').innerText += '\nتم: ' + t;
+  document.getElementById('status').innerText = 'سوچ رہی ہوں...';
+  if(t.includes('یوٹیوب') || t.toLowerCase().includes('youtube')){
+    let q = t.replace('یوٹیوب','').replace(/youtube/i,'').trim();
+    location.href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
+    return;
+  }
+  if(!k){ document.getElementById('status').innerText = 'پہلے اوپر Gemini کی چابی لگا کر save کرو'; return; }
+  try{
+    let r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + k, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({contents:[{parts:[{text:'اردو میں مختصر جواب دو: ' + t}]}]})
+    });
+    let d = await r.json();
+    let ans = d.candidates[0].content.parts[0].text;
+    document.getElementById('chat').innerText += '\nAI: ' + ans;
+    document.getElementById('status').innerText = 'mic دباؤ اور بولو';
+    Android.speak(ans);
+  }catch(e){
+    document.getElementById('status').innerText = 'غلطی ہوئی، چابی یا internet چیک کرو';
+  }
+}
+</script>
+</body>
+</html>
