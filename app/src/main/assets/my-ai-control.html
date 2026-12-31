@@ -9,7 +9,7 @@ body{font-family:sans-serif;background:#14101f;color:#fff;margin:0;padding:16px;
 input{width:90%;padding:12px;border-radius:10px;border:none;margin:8px 0}
 button{background:#7c3aed;color:#fff;border:none;padding:12px 20px;border-radius:10px;font-size:16px}
 #mic{width:110px;height:110px;border-radius:50%;font-size:44px;margin:24px 0}
-#chat{text-align:right;background:#241b3a;border-radius:12px;padding:12px;min-height:180px;white-space:pre-wrap}
+#chat{text-align:right;background:#241b3a;border-radius:12px;padding:12px;min-height:180px;white-space:pre-wrap;word-break:break-word}
 </style>
 </head>
 <body>
@@ -42,18 +42,24 @@ async function onHeard(t){
   }
   if(!k){ document.getElementById('status').innerText = 'پہلے اوپر Gemini کی چابی لگا کر save کرو'; return; }
   try{
-    let r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + k, {
+    let r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent', {
       method:'POST',
-      headers:{'Content-Type':'application/json'},
+      headers:{'Content-Type':'application/json','x-goog-api-key':k},
       body: JSON.stringify({contents:[{parts:[{text:'اردو میں مختصر جواب دو: ' + t}]}]})
     });
     let d = await r.json();
+    if(!r.ok){
+      document.getElementById('chat').innerText += '\nغلطی: ' + JSON.stringify(d);
+      document.getElementById('status').innerText = 'غلطی نیچے لکھی ہے';
+      return;
+    }
     let ans = d.candidates[0].content.parts[0].text;
     document.getElementById('chat').innerText += '\nAI: ' + ans;
     document.getElementById('status').innerText = 'mic دباؤ اور بولو';
     Android.speak(ans);
   }catch(e){
-    document.getElementById('status').innerText = 'غلطی ہوئی، چابی یا internet چیک کرو';
+    document.getElementById('chat').innerText += '\nغلطی: ' + e;
+    document.getElementById('status').innerText = 'internet چیک کرو';
   }
 }
 </script>
