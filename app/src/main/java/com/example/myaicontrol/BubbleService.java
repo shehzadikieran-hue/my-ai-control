@@ -24,7 +24,26 @@ public class BubbleService extends Service {
 
     @Override
     public void onCreate() {
-        super.onCreate();
+        super.onCreate();        android.app.NotificationManager nm =
+                (android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        if (Build.VERSION.SDK_INT >= 26) {
+            android.app.NotificationChannel ch =
+                    new android.app.NotificationChannel("bubble", "Bubble",
+                            android.app.NotificationManager.IMPORTANCE_LOW);
+            nm.createNotificationChannel(ch);
+        }
+        android.app.Notification.Builder b;
+        if (Build.VERSION.SDK_INT >= 26) {
+            b = new android.app.Notification.Builder(this, "bubble");
+        } else {
+            b = new android.app.Notification.Builder(this);
+        }
+        android.app.Notification n = b
+                .setContentTitle("My AI Control")
+                .setContentText("Bubble chal raha hai")
+                .setSmallIcon(android.R.drawable.ic_btn_speak_now)
+                .build();
+        startForeground(1, n);
         windowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
         bubble = new TextView(this);        int type;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
